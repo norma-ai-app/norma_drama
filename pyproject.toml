@@ -1,0 +1,23 @@
+[project]
+name = "norma-drama"
+version = "0.1.0"
+description = "Optional ComfyUI nodes for aligned GFPGAN restoration and single-person SDPose/SAM motion preparation"
+requires-python = ">=3.12"
+license = "GPL-3.0-only"
+readme = "README.md"
+dependencies = ["torch>=2.4", "numpy>=1.26", "Pillow>=10.3", "spandrel>=0.4.2"]
+
+[project.urls]
+Repository = "https://github.com/norma-ai-app/norma_drama"
+Issues = "https://github.com/norma-ai-app/norma_drama/issues"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["N802"]
+"aligned_face.py" = ["N802"]

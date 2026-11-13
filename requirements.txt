@@ -1,0 +1,5 @@
+# Keep the CUDA-enabled PyTorch selected by your ComfyUI installation.
+torch>=2.4
+numpy>=1.26
+Pillow>=10.3
+spandrel>=0.4.2

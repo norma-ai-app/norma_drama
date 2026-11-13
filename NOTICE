@@ -1,0 +1,16 @@
+Norma Drama
+Copyright (C) 2026 Norma AI contributors
+
+This repository contains the Norma custom node adapters and geometry helpers.
+It is distributed under GPL-3.0-only; see LICENSE.
+
+The pose keypoint format interoperates with ComfyUI's native SDPose implementation:
+https://github.com/Comfy-Org/ComfyUI/blob/63be2f9b82ad0dac88a7ceaa28a9cf3154125a18/comfy_extras/nodes_sdpose.py
+ComfyUI is a separate GPL-3.0 project; it is not bundled here.
+
+Spandrel and optional Segment Anything are separate dependencies, not vendored source.
+Segment Anything source is Apache-2.0, pinned to:
+https://github.com/facebookresearch/segment-anything/tree/6fdee8f2727f4506cfbbe553e23b895e27956588
+
+GFPGAN, SDPose and SAM weights are not included. Obtain weights from their respective
+upstream projects and follow the terms supplied with each model.

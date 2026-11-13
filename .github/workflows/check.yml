@@ -1,0 +1,34 @@
+name: Source and CPU checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: norma-drama-source-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: [self-hosted, linux, x64, kunshan104]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Check with an isolated CPU environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          NORMA_CHECK_ENV="$RUNNER_TEMP/norma-drama-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python -m venv "$NORMA_CHECK_ENV"
+          "$NORMA_CHECK_ENV/bin/python" -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          "$NORMA_CHECK_ENV/bin/python" -m pip install -r requirements.txt ruff==0.15.17
+          "$NORMA_CHECK_ENV/bin/python" -m ruff check .
+          "$NORMA_CHECK_ENV/bin/python" -m ruff format --check .
+          "$NORMA_CHECK_ENV/bin/python" -m unittest discover -s tests -v
