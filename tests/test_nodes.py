@@ -13,6 +13,7 @@ from tests.support import comfy_modules, package
 aligned_face = package.aligned_face
 models = package.models
 motion_backend = import_module(package.__name__ + ".motion_backend")
+motion_geometry = import_module(package.__name__ + ".motion_geometry")
 
 
 class FaceTests(unittest.TestCase):
@@ -221,10 +222,56 @@ class MotionTests(unittest.TestCase):
         sam = SimpleNamespace(
             SamPredictor=Mock(), sam_model_registry={"vit_b": Mock(return_value=model)}
         )
-        with patch.dict(sys.modules, {"segment_anything": sam}):
+        modules = comfy_modules()
+        with patch.dict(sys.modules, {**modules, "segment_anything": sam}):
             with patch.object(motion_backend, "model_path", return_value="model.pth"):
                 with self.assertRaisesRegex(RuntimeError, "out of memory"):
                     motion_backend._sam_predictor(
-                        "sam_vit_b_01ec64.pth", comfy_modules()["comfy.model_management"]
+                        "sam_vit_b_01ec64.pth", modules["comfy.model_management"]
                     )
         model.cpu.assert_called_once()
+
+    def test_sam_predictor_loads_weights_via_safe_load(self):
+        model = Mock()
+        state_dict = {"image_encoder.weight": torch.zeros(1)}
+        builder = Mock(return_value=model)
+        predictor_cls = Mock(return_value="predictor")
+        sam = SimpleNamespace(SamPredictor=predictor_cls, sam_model_registry={"vit_b": builder})
+        modules = comfy_modules()
+        modules["comfy.utils"].load_torch_file = Mock(return_value=state_dict)
+        with patch.dict(sys.modules, {**modules, "segment_anything": sam}):
+            with patch.object(motion_backend, "model_path", return_value="model.pth"):
+                result = motion_backend._sam_predictor(
+                    "sam_vit_b_01ec64.pth", modules["comfy.model_management"]
+                )
+        self.assertEqual(result, "predictor")
+        builder.assert_called_once_with(checkpoint=None)
+        modules["comfy.utils"].load_torch_file.assert_called_once_with("model.pth", safe_load=True)
+        model.load_state_dict.assert_called_once_with(state_dict)
+        predictor_cls.assert_called_once_with(model)
+
+    def test_bool_values_are_rejected_for_integer_params(self):
+        images = torch.zeros(1, 16, 16, 3)
+        node = package.NormaDramaMotionPrepare()
+        for kwargs in (
+            {"person_padding": True, "mask_expand": 10, "mask_block": 32, "max_frames": 77},
+            {"person_padding": 16, "mask_expand": True, "mask_block": 32, "max_frames": 77},
+            {"person_padding": 16, "mask_expand": 10, "mask_block": True, "max_frames": 77},
+            {"person_padding": 16, "mask_expand": 10, "mask_block": 32, "max_frames": True},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    node.prepare(
+                        images,
+                        False,
+                        24,
+                        16,
+                        kwargs["max_frames"],
+                        kwargs["person_padding"],
+                        kwargs["mask_expand"],
+                        kwargs["mask_block"],
+                    )
+        for args in ((True, 24, 16, 77), (10, 24, 16, True)):
+            with self.subTest(frame_indices_args=args):
+                with self.assertRaises(ValueError):
+                    motion_geometry.frame_indices(*args)

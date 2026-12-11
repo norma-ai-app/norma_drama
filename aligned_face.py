@@ -44,11 +44,11 @@ def restore_tensor(images, model, strength, device):
 
 class NormaAlignedFaceRestore:
     @classmethod
-    def IS_CHANGED(cls, **kwargs):  # noqa: N802
+    def IS_CHANGED(cls, **kwargs):
         return fingerprint("upscale_models", kwargs.get("model_name", FACE_MODEL))
 
     @classmethod
-    def INPUT_TYPES(cls):  # noqa: N802
+    def INPUT_TYPES(cls):
         return {
             "required": {
                 "image": ("IMAGE",),

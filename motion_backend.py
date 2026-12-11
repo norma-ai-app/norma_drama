@@ -47,13 +47,18 @@ def _sam_predictor(filename, management):
             "Install requirements-sam.txt with ComfyUI's Python, then restart ComfyUI."
         ) from error
 
+    import comfy.utils
+
     name = Path(filename).name
     variant = next(
         (key for key in ("vit_b", "vit_l", "vit_h") if name.startswith(f"sam_{key}_")), None
     )
     if variant is None:
         raise ValueError("Select an original SAM checkpoint named sam_vit_b/l/h_<hash>.pth")
-    model = sam_model_registry[variant](checkpoint=model_path("sams", filename))
+    path = model_path("sams", filename)
+    model = sam_model_registry[variant](checkpoint=None)
+    state_dict = comfy.utils.load_torch_file(path, safe_load=True)
+    model.load_state_dict(state_dict)
     try:
         device = management.get_torch_device()
         management.free_memory(management.module_size(model) + 1024**3, device)

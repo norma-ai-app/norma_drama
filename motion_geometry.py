@@ -6,12 +6,15 @@ import math
 def frame_indices(frame_count, source_fps, target_fps, max_frames):
     """Resample without extending the source; Wan receives a 4n+1 frame count."""
     if (
-        not 1 <= frame_count <= 241
+        not (isinstance(frame_count, int) and not isinstance(frame_count, bool))
+        or not 1 <= frame_count <= 241
+        or isinstance(source_fps, bool)
         or not math.isfinite(source_fps)
         or not 1 <= source_fps <= 120
+        or isinstance(target_fps, bool)
         or not math.isfinite(target_fps)
         or not 8 <= target_fps <= 30
-        or not isinstance(max_frames, int)
+        or not (isinstance(max_frames, int) and not isinstance(max_frames, bool))
         or not 5 <= max_frames <= 241
     ):
         raise ValueError("Invalid frame rate or frame budget")

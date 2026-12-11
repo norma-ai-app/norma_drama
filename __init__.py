@@ -69,11 +69,11 @@ class NormaDramaMotionPrepare:
         ):
             raise ValueError("Use 1–241 finite RGB/RGBA frames, at most 832 pixels per side")
         if (
-            not isinstance(person_padding, int)
+            not (isinstance(person_padding, int) and not isinstance(person_padding, bool))
             or not 0 <= person_padding <= 64
-            or not isinstance(mask_expand, int)
+            or not (isinstance(mask_expand, int) and not isinstance(mask_expand, bool))
             or not 0 <= mask_expand <= 32
-            or not isinstance(mask_block, int)
+            or not (isinstance(mask_block, int) and not isinstance(mask_block, bool))
             or not 8 <= mask_block <= 64
         ):
             raise ValueError("Invalid mask geometry")
